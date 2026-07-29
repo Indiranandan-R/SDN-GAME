@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDN Master - Light Animated Edition</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body { 
+            overflow: hidden; 
+            background: linear-gradient(135deg, #e0f2fe 0%, #fbcfe8 50%, #fef08a 100%);
+            color: #1e293b;
+        }
+
+        #bg-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #canvas-container { 
+            width: 100vw; 
+            height: 100vh; 
+            display: block; 
+            position: relative;
+            z-index: 1;
+        }
+
+        .ui-layer { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            pointer-events: none; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            padding: 20px; 
+            z-index: 2;
+        }
+
+        .interactive { pointer-events: auto; }
+
+        .top-bar { display: flex; justify-content: space-between; align-items: center; }
+
+        .info-card { 
+            background: rgba(255, 255, 255, 0.75); 
+            backdrop-filter: blur(16px); 
+            padding: 12px 24px; 
+            border-radius: 30px; 
+            font-size: 15px; 
+            font-weight: 800; 
+            border: 2px solid rgba(255, 255, 255, 0.9); 
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05); 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+            color: #334155;
+            animation: floatCard 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatCard {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-4px); }
+        }
+
+        .modal-screen { 
+            position: absolute; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+            background: rgba(255, 255, 255, 0.82); 
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.95); 
+            border-radius: 24px; 
+            padding: 35px; 
+            width: 90%; 
+            max-width: 520px; 
+            text-align: center; 
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1); 
+            display: flex; 
+            flex-direction: column; 
+            gap: 16px; 
+            animation: pulseGlow 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 20px 50px rgba(14, 165, 233, 0.15); }
+            100% { box-shadow: 0 20px 50px rgba(236, 72, 153, 0.25); }
+        }
+
+        h1 { 
+            font-size: 30px; 
+            background: linear-gradient(135deg, #0284c7, #ec4899); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            letter-spacing: 1.5px; 
+            font-weight: 900;
+        }
+
+        h2 { font-size: 20px; color: #0284c7; font-weight: 800; }
+        p { color: #64748b; font-size: 14px; }
+
+        .btn { 
+            background: linear-gradient(135deg, #38bdf8, #818cf8); 
+            color: white; 
+            border: none; 
+            padding: 14px 28px; 
+            font-size: 15px; 
+            font-weight: 800; 
+            border-radius: 30px; 
+            cursor: pointer; 
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); 
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35); 
+            letter-spacing: 1px; 
+            text-transform: uppercase; 
+        }
+
+        .btn:hover { 
+            transform: translateY(-3px) scale(1.03); 
+            box-shadow: 0 12px 25px rgba(56, 189, 248, 0.5); 
+        }
+
+        .btn-secondary { 
+            background: linear-gradient(135deg, #f43f5e, #c084fc); 
+            box-shadow: 0 8px 20px rgba(244, 63, 94, 0.35); 
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 12px 25px rgba(244, 63, 94, 0.5);
+        }
+
+        input[type="text"], select { 
+            padding: 12px 20px; 
+            border-radius: 25px; 
+            border: 2px solid #bae6fd; 
+            background: rgba(255, 255, 255, 0.9); 
+            color: #1e293b; 
+            font-size: 15px; 
+            text-align: center; 
+            outline: none; 
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+        }
+
+        .room-controls { display: flex; gap: 10px; justify-content: center; }
+
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+
+        .quiz-btn { 
+            background: rgba(255, 255, 255, 0.7); 
+            border: 2px solid #e2e8f0; 
+            color: #334155; 
+            padding: 12px 16px; 
+            border-radius: 14px; 
+            font-size: 14px; 
+            font-weight: 600;
+            cursor: pointer; 
+            text-align: left; 
+            transition: all 0.25s ease; 
+        }
+
+        .quiz-btn:hover { 
+            background: rgba(56, 189, 248, 0.15); 
+            border-color: #38bdf8; 
+            color: #0284c7;
+            transform: translateX(4px);
+        }
+
+        .player-badge-list { 
+            max-height: 120px; 
+            overflow-y: auto; 
+            background: rgba(241, 245, 249, 0.6); 
+            border-radius: 14px; 
+            padding: 10px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 6px; 
+        }
+
+        .player-badge { 
+            display: flex; 
+            justify-content: space-between; 
+            padding: 8px 14px; 
+            background: rgba(255, 255, 255, 0.9); 
+            border: 1px solid #e2e8f0; 
+            border-radius: 10px; 
+            font-size: 13px; 
+            color: #334155;
+            font-weight: 600;
+        }
+
+        .controls-hint { 
+            position: absolute; 
+            bottom: 15px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            background: rgba(255, 255, 255, 0.8); 
+            backdrop-filter: blur(10px);
+            padding: 8px 20px; 
+            border-radius: 20px; 
+            font-size: 13px; 
+            border: 1px solid rgba(255, 255, 255, 0.9); 
+            color: #475569;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .divider { border-bottom: 1px solid #e2e8f0; margin: 4px 0; }
+        .hidden { display: none !important; }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js"></script>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+</head>
+<body>
+
+    <!-- Animated Light Background Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <div id="canvas-container"></div>
+
+    <div class="ui-layer">
+        <div class="top-bar">
+            <div class="info-card">ROOM: <span id="room-code-badge" style="color: #0284c7;">SOLO</span></div>
+            <div class="info-card">PLAYERS: <span id="player-count-badge" style="color: #a855f7;">1</span></div>
+            <div class="info-card">TIME: <span id="time-display" style="color: #ec4899;">00.0s</span></div>
+            <div class="info-card" id="status-display" style="color: #10b981;">LOBBY</div>
+        </div>
+
+        <div class="controls-hint">Controls: <b>WASD / Arrow Keys</b> to Move | <b>SPACE</b> to Jump</div>
+
+        <!-- Start/Room Screen -->
+        <div id="start-screen" class="modal-screen interactive">
+            <h1>SDN MASTER</h1>
+            <p>Real-Time Peer-To-Peer Online Multiplayer</p>
+
+            <input type="text" id="player-name" placeholder="Enter Nickname" maxlength="12" value="Player1">
+
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size: 12px; color: #0284c7; font-weight: 700;">Select Track Level:</label>
+                <select id="level-select">
+                    <option value="1">Level 1: SDN Architecture (10 Checkpoints)</option>
+                    <option value="2">Level 2: Network Virtualization (10 Checkpoints)</option>
+                </select>
+            </div>
+
+            <div class="room-controls">
+                <button class="btn" onclick="createNewRoom()">CREATE ROOM</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <input type="text" id="join-code-input" placeholder="ENTER 6-LETTER ROOM ID" style="text-transform: uppercase;">
+            <button class="btn btn-secondary" onclick="joinExistingRoom()">JOIN ROOM</button>
+        </div>
+
+        <!-- Room Lobby Screen -->
+        <div id="lobby-screen" class="modal-screen interactive hidden">
+            <h2>ROOM CODE: <span id="lobby-code" style="color: #0284c7; font-size: 26px;">------</span></h2>
+            <p>Share this code with your friends to let them join!</p>
+
+            <h3 style="font-size: 15px; color: #334155;">Connected Friends (<span id="lobby-player-count">1</span>):</h3>
+            <div class="player-badge-list" id="lobby-players"></div>
+
+            <button id="start-btn" class="btn" onclick="startRoomMatch()">START RACE MATCH</button>
+            <button class="btn btn-secondary" onclick="leaveRoom()">&larr; BACK</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="modal-screen interactive hidden">
+            <h2 id="gate-header" style="color: #0284c7;">GATEKEEPER CHECKPOINT</h2>
+            <p id="quiz-question" style="font-size: 15px; font-weight: bold; margin: 8px 0; color: #1e293b;"></p>
+            <p style="font-size: 12px; color: #94a3b8; margin-top: -8px;">The block won't clear until you answer correctly</p>
+            <p id="quiz-feedback" class="hidden" style="font-size: 13px; font-weight: 800; color: #dc2626;"></p>
+            <div class="quiz-options" id="quiz-options"></div>
+        </div>
+
+        <!-- End Screen -->
+        <div id="end-screen" class="modal-screen interactive hidden" style="max-height: 88vh; overflow-y: auto;">
+            <h1 id="end-title">RACE COMPLETE!</h1>
+            <p id="end-subtitle" style="font-weight: 700; color: #0284c7;">Time: 00.0s</p>
+
+            <h3 style="font-size: 15px; color: #334155;">🏆 Leaderboard</h3>
+            <div class="player-badge-list" id="match-standings" style="max-height: 160px;"></div>
+
+            <div class="divider"></div>
+
+            <h3 style="font-size: 15px; color: #334155;">📘 Answer Key</h3>
+            <div id="answer-key" style="text-align: left; max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
+
+            <button class="btn" onclick="returnToLobby()">PLAY AGAIN</button>
+            <button class="btn btn-secondary" onclick="leaveRoom()">&larr; BACK TO MENU</button>
+        </div>
+    </div>
+
+    <script>
+        // --- ANIMATED LIGHT BACKGROUND GRAPHICS ---
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let particles = [];
+
+        function resizeBgCanvas() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeBgCanvas);
+        resizeBgCanvas();
+
+        for (let i = 0; i < 35; i++) {
+            particles.push({
+                x: Math.random() * bgCanvas.width,
+                y: Math.random() * bgCanvas.height,
+                radius: Math.random() * 25 + 10,
+                color: ['rgba(56, 189, 248, 0.25)', 'rgba(236, 72, 153, 0.2)', 'rgba(168, 85, 247, 0.2)'][Math.floor(Math.random() * 3)],
+                vx: (Math.random() - 0.5) * 0.8,
+                vy: (Math.random() - 0.5) * 0.8
+            });
+        }
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < -30) p.x = bgCanvas.width + 30;
+                if (p.x > bgCanvas.width + 30) p.x = -30;
+                if (p.y < -30) p.y = bgCanvas.height + 30;
+                if (p.y > bgCanvas.height + 30) p.y = -30;
+
+                bgCtx.beginPath();
+                bgCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                bgCtx.fillStyle = p.color;
+                bgCtx.fill();
+            });
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+
+        // --- SDN QUESTION BANK ---
+        const SDN_QUESTIONS = {
+            1: [
+                { q: "[1/10] What fundamental architectural separation defines SDN?", options: ["LAN & WAN decoupling", "Separation of Control & Data Plane", "Combining Switches with Access Points", "Automating IP assignments"], correct: 1 },
+                { q: "[2/10] Which layer functions as central intelligence in SDN?", options: ["Flow Switch", "SDN Controller", "Data Plane Gateway", "Hardware Router"], correct: 1 },
+                { q: "[3/10] Which interface links SDN Controller to Northbound Apps?", options: ["Southbound API", "RESTful / Northbound API", "OpenFlow Channel", "PCIe Bridge"], correct: 1 },
+                { q: "[4/10] What standardizes controller to switch communication?", options: ["OpenFlow", "BGP-4", "SNMPv3", "OSPFv3"], correct: 0 },
+                { q: "[5/10] What occurs when a packet matches a flow rule entry?", options: ["Packet is dropped", "Designated Action Executed", "Switch reboots", "ROM rewrites"], correct: 1 },
+                { q: "[6/10] Controller running across multiple nodes for reliability is:", options: ["Distributed Controller Cluster", "Single Point Gateway", "Legacy Hub", "Stateless Bridge"], correct: 0 },
+                { q: "[7/10] Which plane forwards network packets based on rules?", options: ["Management Plane", "Control Plane", "Data / Forwarding Plane", "Application Layer"], correct: 2 },
+                { q: "[8/10] Topology control simplified by central SDN:", options: ["Manual VLAN tagging", "Global Path Computation & Traffic Engineering", "Physical Splicing", "Dial-up routing"], correct: 1 },
+                { q: "[9/10] In SDN, what is a 'Flow'?", options: ["Copper Wire", "Sequence of packets sharing field match criteria", "Internet speed", "Fiber connector"], correct: 1 },
+                { q: "[10/10] Open-source controller hosted by Linux Foundation?", options: ["OpenDaylight (ODL)", "Windows Server DNS", "Cisco IOS", "Apache HTTP Server"], correct: 0 }
+            ],
+            2: [
+                { q: "[1/10] How does NFV complement SDN?", options: ["Replaces Fiber", "Decouples software network functions from hardware", "Eliminates IP", "Only works on Wi-Fi"], correct: 1 },
+                { q: "[2/10] In reactive flow installation, when is switch programmed?", options: ["Bootup", "On-demand when unhandled packet arrives", "Hourly cron job", "Link failures"], correct: 1 },
+                { q: "[3/10] Southbound protocol using YANG data modeling?", options: ["NETCONF / RESTCONF", "OpenFlow 1.0", "ICMP", "ARP"], correct: 0 },
+                { q: "[4/10] Key capability P4 language introduces to SDN?", options: ["Programming custom packet processing pipelines", "Wi-Fi passwords", "Creating web UI", "VM Migration"], correct: 0 },
+                { q: "[5/10] Plane handling monitoring, billing & orchestration?", options: ["Data Plane", "Control Plane", "Management / Application Plane", "Physical Layer"], correct: 2 },
+                { q: "[6/10] What is proactive flow entry programming?", options: ["Installing rules in switches BEFORE traffic arrives", "Asking passwords", "Rebooting night", "Generating logs"], correct: 0 },
+                { q: "[7/10] Overlay encapsulation protocol managed by SDN in clouds?", options: ["VXLAN", "Telnet", "SMTP", "HDLC"], correct: 0 },
+                { q: "[8/10] What does 'Mininet' provide in SDN research?", options: ["Hardware chassis", "Software emulator for virtual SDN topologies", "Wi-Fi antenna", "Database"], correct: 1 },
+                { q: "[9/10] Security challenge unique to centralized SDN controllers?", options: ["Single point of failure / DDoS target", "Cable wear", "Fan noise", "Loss of MACs"], correct: 0 },
+                { q: "[10/10] What role does Intent-Based Networking (IBN) play?", options: ["Translating business policy automatically into configurations", "Disabling firewall", "Replacing fiber", "Limiting speed"], correct: 0 }
+            ]
+        };
+
+        // --- REAL P2P MULTIPLAYER STATE ---
+        let peer = null;
+        let connections = [];
+        let myPlayerName = "Player1";
+        let myPeerId = "";
+        let currentRoomCode = "";
+        let isHost = false;
+        let connectedPlayers = new Map();
+        let activeLevel = 1;
+
+        // --- THREE.JS ENGINE GLOBALS ---
+        let scene, camera, renderer, world;
+        let playerBody, playerMesh;
+        let obstacles = [], quizGates = [];
+        let isGameRunning = false;
+        let startTime = 0, elapsedTime = 0, penaltyTime = 0;
+        let inputVector = { x: 0, z: 0 };
+        let canJump = false, activeGateId = null;
+        let raceResults = new Map(); // peerId -> { name, time (seconds, number) }
+
+        const PLAYER_SPEED = 14;
+        const JUMP_FORCE = 9;
+        const FINISH_Z = -540;
+
+        function generateShortId() {
+            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+
+        // --- P2P NETWORK FUNCTIONS ---
+        function createNewRoom() {
+            myPlayerName = document.getElementById('player-name').value.trim() || "HostPlayer";
+            currentRoomCode = generateShortId();
+            isHost = true;
+            activeLevel = parseInt(document.getElementById('level-select').value);
+
+            document.getElementById('status-display').innerText = "CREATING ROOM...";
+
+            myPeerId = "SDNROOM-" + currentRoomCode;
+            peer = new Peer(myPeerId);
+
+            peer.on('open', (id) => {
+                connectedPlayers.set(id, { name: myPlayerName + " (Host)", isLocal: true });
+                document.getElementById('status-display').innerText = "LOBBY";
+                updateLobbyUI();
+                showLobby();
+            });
+
+            peer.on('connection', (conn) => {
+                connections.push(conn);
+                setupConnectionListeners(conn);
+            });
+
+            peer.on('error', (err) => {
+                document.getElementById('status-display').innerText = "LOBBY";
+                alert("Room error or code already taken. Try again!");
+            });
+        }
+
+        function joinExistingRoom() {
+            myPlayerName = document.getElementById('player-name').value.trim() || "GuestPlayer";
+            const code = document.getElementById('join-code-input').value.trim().toUpperCase();
+
+            if (!code) return alert("Enter room ID!");
+
+            currentRoomCode = code;
+            isHost = false;
+            activeLevel = parseInt(document.getElementById('level-select').value);
+
+            document.getElementById('status-display').innerText = "CONNECTING...";
+            const joinBtn = document.querySelector('.btn-secondary');
+            if (joinBtn) joinBtn.disabled = true;
+
+            const targetPeerId = "SDNROOM-" + code;
+            peer = new Peer();
+
+            // If the host never responds, tell the player instead of hanging forever
+            const connectTimeout = setTimeout(() => {
+                if (document.getElementById('lobby-screen').classList.contains('hidden')) {
+                    document.getElementById('status-display').innerText = "LOBBY";
+                    if (joinBtn) joinBtn.disabled = false;
+                    alert("Couldn't reach Room " + code + ". Make sure your friend created the room first and the code is typed exactly right.");
+                    if (peer) peer.destroy();
+                }
+            }, 12000);
+
+            peer.on('open', (id) => {
+                myPeerId = id;
+                connectedPlayers.set(id, { name: myPlayerName + " (You)", isLocal: true });
+
+                const conn = peer.connect(targetPeerId, { metadata: { name: myPlayerName }, reliable: true });
+                connections.push(conn);
+                setupConnectionListeners(conn);
+
+                conn.on('open', () => {
+                    clearTimeout(connectTimeout);
+                    if (joinBtn) joinBtn.disabled = false;
+                    document.getElementById('status-display').innerText = "LOBBY";
+                    updateLobbyUI();
+                    showLobby();
+                });
+            });
+
+            peer.on('error', (err) => {
+                clearTimeout(connectTimeout);
+                document.getElementById('status-display').innerText = "LOBBY";
+                if (joinBtn) joinBtn.disabled = false;
+                alert("Cannot connect to Room Code: " + code + ". Double-check the code with your friend.");
+            });
+        }
+
+        function setupConnectionListeners(conn) {
+            conn.on('open', () => {
+                conn.send({ type: 'JOIN_REQUEST', name: myPlayerName, id: myPeerId });
+            });
+
+            conn.on('data', (data) => {
+                handleNetworkData(conn, data);
+            });
+
+            conn.on('close', () => {
+                removePlayer(conn.peer);
+            });
+        }
+
+        function handleNetworkData(conn, data) {
+            switch(data.type) {
+                case 'JOIN_REQUEST':
+                    connectedPlayers.set(data.id, { name: data.name, isLocal: false });
+                    updateLobbyUI();
+                    broadcast({ type: 'PLAYER_LIST', list: Array.from(connectedPlayers.entries()).map(([id, p]) => ({ id, name: p.name })) });
+                    break;
+
+                case 'PLAYER_LIST':
+                    data.list.forEach(p => {
+                        if (!connectedPlayers.has(p.id)) {
+                            connectedPlayers.set(p.id, { name: p.name, isLocal: p.id === myPeerId });
+                        }
+                    });
+                    // Someone left the room - remove any player not in the host's latest list
+                    Array.from(connectedPlayers.keys()).forEach(id => {
+                        if (id !== myPeerId && !data.list.find(p => p.id === id)) {
+                            removePlayer(id);
+                        }
+                    });
+                    updateLobbyUI();
+                    break;
+
+                case 'START_GAME':
+                    document.getElementById('lobby-screen').classList.add('hidden');
+                    startLocalRace();
+                    break;
+
+                case 'POS_UPDATE':
+                    updateRemotePlayerPosition(data.id, data.x, data.y, data.z);
+                    // Host relays this player's position to everyone else in the room
+                    if (isHost) {
+                        connections.forEach(c => {
+                            if (c.open && c.peer !== conn.peer) c.send(data);
+                        });
+                    }
+                    break;
+
+                case 'PLAYER_FINISHED':
+                    raceResults.set(data.id, { name: data.name, time: data.time });
+                    // Host relays this finish to everyone else so the leaderboard stays in sync
+                    if (isHost) {
+                        connections.forEach(c => {
+                            if (c.open && c.peer !== conn.peer) c.send(data);
+                        });
+                    }
+                    // If the end screen is already open, refresh it live as others finish
+                    if (!document.getElementById('end-screen').classList.contains('hidden')) {
+                        renderLeaderboard();
+                    }
+                    break;
+            }
+        }
+
+        function broadcast(data) {
+            connections.forEach(conn => {
+                if (conn.open) conn.send(data);
+            });
+        }
+
+        function updateLobbyUI() {
+            document.getElementById('lobby-code').innerText = currentRoomCode;
+            document.getElementById('room-code-badge').innerText = currentRoomCode;
+            document.getElementById('player-count-badge').innerText = connectedPlayers.size;
+            document.getElementById('lobby-player-count').innerText = connectedPlayers.size;
+
+            const list = document.getElementById('lobby-players');
+            list.innerHTML = Array.from(connectedPlayers.values()).map(p => `
+                <div class="player-badge">
+                    <span><b>• ${p.name}</b></span>
+                    <span style="color: #10b981;">Ready</span>
+                </div>
+            `).join('');
+
+            if (!isHost) {
+                document.getElementById('start-btn').style.display = 'none';
+            } else {
+                document.getElementById('start-btn').style.display = 'inline-block';
+            }
+        }
+
+        function showLobby() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('lobby-screen').classList.remove('hidden');
+        }
+
+        function leaveRoom() {
+            // Tell everyone else we're gone (if we're a client) or just tear down (if host)
+            try {
+                if (peer) peer.destroy();
+            } catch (e) { /* already closed */ }
+
+            connections = [];
+            connectedPlayers.clear();
+            peer = null;
+            isHost = false;
+            currentRoomCode = "";
+            isGameRunning = false;
+            raceResults.clear();
+
+            // Clear out any remote player meshes left in the scene
+            if (scene) {
+                obstacles.forEach(o => { scene.remove(o.mesh); if (o.body) world.remove(o.body); });
+                if (playerMesh) scene.remove(playerMesh);
+                if (playerBody) world.remove(playerBody);
+                quizGates.forEach(g => { scene.remove(g.mesh); if (g.body) world.remove(g.body); });
+                obstacles = []; quizGates = [];
+            }
+
+            document.getElementById('room-code-badge').innerText = "SOLO";
+            document.getElementById('player-count-badge').innerText = "1";
+            document.getElementById('status-display').innerText = "LOBBY";
+            document.getElementById('join-code-input').value = "";
+
+            document.getElementById('lobby-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        function startRoomMatch() {
+            broadcast({ type: 'START_GAME' });
+            document.getElementById('lobby-screen').classList.add('hidden');
+            startLocalRace();
+        }
+
+        // --- LIGHT-THEMED 3D ENGINE SETUP ---
+        function initEngine() {
+            const container = document.getElementById('canvas-container');
+
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0xe0f2fe, 0.005);
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1200);
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+            renderer.setClearColor(0x000000, 0);
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(renderer.domElement);
+
+            world = new CANNON.World();
+            world.gravity.set(0, -22, 0);
+
+            // Bright Daylight Lighting
+            scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(40, 80, 40);
+            scene.add(dirLight);
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            setupInput();
+        }
+
+        function buildCourse() {
+            obstacles.forEach(o => { scene.remove(o.mesh); if(o.body) world.remove(o.body); });
+            quizGates.forEach(g => { scene.remove(g.mesh); if(g.body) world.remove(g.body); });
+            obstacles = []; quizGates = [];
+
+            // Bright Pastel Platforms
+            createBox(0, -1, -50, 16, 2, 130, 0xf8fafc);
+            createBox(0, -1, -170, 16, 2, 90, 0xf8fafc);
+            createBox(0, -1, -290, 16, 2, 130, 0xf8fafc);
+            createBox(0, -1, -410, 16, 2, 90, 0xf8fafc);
+            createBox(0, -1, -500, 16, 2, 70, 0xf8fafc);
+
+            createBox(0, -0.9, 10, 18, 2, 10, 0x6ee7b7); // Start Zone (Mint)
+            createBox(0, -0.9, FINISH_Z, 18, 2, 10, 0xf43f5e); // Finish Zone (Coral Red)
+
+            const questions = SDN_QUESTIONS[activeLevel];
+            const gatePositions = [-35, -80, -125, -170, -225, -280, -335, -395, -450, -510];
+
+            // --- Obstacle Course: something new between every glass quiz gate ---
+            // Segment 0: Start (z=10) -> Gate 1 (z=-35)
+            createHurdle(0, 0.6, -12, 16, 1.2, 1.2, 0xfb923c);           // low hurdle, jump to clear
+
+            // Segment 1: Gate 1 -> Gate 2
+            createMover(0, 1.2, -57, 5, 2.4, 1.2, 'x', 5.5, 1.4, 0xa78bfa); // sliding block, dodge it
+
+            // Segment 2: Gate 2 -> Gate 3
+            createRotator(0, 1, -102, 14, 0.8, 0.8, 3.5);                // spinning bar
+
+            // Segment 3: Gate 3 -> Gate 4
+            createSideWall(4, 1.3, -147, 8, 2.6, 1.2, 0xf472b6);         // blocks right side, dodge left
+
+            // Segment 4: Gate 4 -> Gate 5
+            createMover(0, 1.2, -197, 5, 2.4, 1.2, 'x', 6, 1.8, 0xa78bfa); // faster sliding block
+
+            // Segment 5: Gate 5 -> Gate 6
+            createRotator(0, 1, -252, 14, 0.8, 0.8, 4.2);                // faster spinning bar
+
+            // Segment 6: Gate 6 -> Gate 7
+            createHurdle(0, 0.8, -307, 16, 1.6, 1.2, 0xfb923c);          // taller hurdle
+
+            // Segment 7: Gate 7 -> Gate 8
+            createSideWall(-4, 1.3, -365, 8, 2.6, 1.2, 0xf472b6);        // blocks left side, dodge right
+
+            // Segment 8: Gate 8 -> Gate 9
+            createMover(0, 2.5, -422, 6, 0.8, 1.2, 'y', 2.5, 2.0, 0xa78bfa); // bobs up/down, duck under gaps
+
+            // Segment 9: Gate 9 -> Gate 10
+            createRotator(0, 1, -480, 14, 0.8, 0.8, 5.0);                // fastest spinning bar
+
+            // Segment 10: Gate 10 -> Finish
+            createHurdle(0, 0.6, -524, 16, 1.2, 1.2, 0xfb923c);          // final low hurdle before the line
+
+            for (let i = 0; i < 10; i++) {
+                createQuizGate(i + 1, gatePositions[i], questions[i]);
+            }
+        }
+
+        function createBox(x, y, z, w, h, d, color) {
+            const mesh = new THREE.Mesh(
+                new THREE.BoxGeometry(w, h, d),
+                new THREE.MeshStandardMaterial({ color, roughness: 0.2 })
+            );
+            mesh.position.set(x, y, z);
+            scene.add(mesh);
+
+            const body = new CANNON.Body({ mass: 0, shape: new CANNON.Box(new CANNON.Vec3(w/2, h/2, d/2)) });
+            body.position.set(x, y, z);
+            world.addBody(body);
+
+            return { mesh, body };
+        }
+
+        function createRotator(x, y, z, w, h, d, speed) {
+            const item = createBox(x, y, z, w, h, d, 0xfacc15); // Sunny Yellow
+            item.rotSpeed = speed;
+            item.type = 'rotator';
+            obstacles.push(item);
+        }
+
+        // Sliding block that oscillates back and forth along an axis ('x' or 'y')
+        function createMover(x, y, z, w, h, d, axis, range, speed, color = 0xa78bfa) {
+            const item = createBox(x, y, z, w, h, d, color);
+            item.type = 'mover';
+            item.axis = axis;
+            item.range = range;
+            item.moveSpeed = speed;
+            item.origin = { x, y, z };
+            obstacles.push(item);
+        }
+
+        // Low static hurdle - player must time a jump to clear it
+        function createHurdle(x, y, z, w, h, d, color = 0xfb923c) {
+            const item = createBox(x, y, z, w, h, d, color);
+            item.type = 'static';
+            obstacles.push(item);
+        }
+
+        // Partial-width wall - player must dodge left or right around it
+        function createSideWall(x, y, z, w, h, d, color = 0xf472b6) {
+            const item = createBox(x, y, z, w, h, d, color);
+            item.type = 'static';
+            obstacles.push(item);
+        }
+
+        function createQuizGate(id, z, questionData) {
+            const gateMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(15.8, 7, 0.5),
+                new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 })
+            );
+            gateMesh.position.set(0, 3.5, z);
+            scene.add(gateMesh);
+
+            const body = new CANNON.Body({ mass: 0, shape: new CANNON.Box(new CANNON.Vec3(7.9, 3.5, 0.25)) });
+            body.position.set(0, 3.5, z);
+            world.addBody(body);
+
+            quizGates.push({ id, mesh: gateMesh, body, z, questionData, triggered: false });
+        }
+
+        function startLocalRace() {
+            document.getElementById('status-display').innerText = "RACE!";
+            penaltyTime = 0;
+            raceResults.clear();
+            buildCourse();
+
+            // Local Player
+            const radius = 0.85;
+            playerMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(radius, 32, 32),
+                new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.1 })
+            );
+            scene.add(playerMesh);
+
+            playerBody = new CANNON.Body({ mass: 5, shape: new CANNON.Sphere(radius), linearDamping: 0.4 });
+            playerBody.position.set((Math.random() - 0.5) * 6, 3, 10);
+            world.addBody(playerBody);
+            playerBody.addEventListener("collide", () => { canJump = true; });
+
+            startTime = performance.now();
+            isGameRunning = true;
+        }
+
+        function updateRemotePlayerPosition(id, x, y, z) {
+            if (!connectedPlayers.has(id)) return;
+            const p = connectedPlayers.get(id);
+
+            if (!p.mesh) {
+                p.mesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.85, 32, 32),
+                    new THREE.MeshStandardMaterial({ color: 0xec4899 }) // Vibrant Pink Opponent
+                );
+                scene.add(p.mesh);
+            }
+
+            p.mesh.position.set(x, y, z);
+        }
+
+        function removePlayer(id) {
+            if (connectedPlayers.has(id)) {
+                const p = connectedPlayers.get(id);
+                if (p.mesh) scene.remove(p.mesh);
+                connectedPlayers.delete(id);
+                updateLobbyUI();
+                if (isHost) {
+                    broadcast({ type: 'PLAYER_LIST', list: Array.from(connectedPlayers.entries()).map(([id, p]) => ({ id, name: p.name })) });
+                }
+            }
+        }
+
+        function setupInput() {
+            const keys = {};
+            window.addEventListener('keydown', (e) => {
+                keys[e.code] = true; update();
+                if (e.code === 'Space' && canJump && isGameRunning) {
+                    playerBody.velocity.y = JUMP_FORCE;
+                    canJump = false;
+                }
+            });
+            window.addEventListener('keyup', (e) => { keys[e.code] = false; update(); });
+
+            function update() {
+                inputVector.x = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+                inputVector.z = (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0);
+            }
+        }
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = clock.getDelta();
+            const time = clock.getElapsedTime();
+
+            if (isGameRunning) {
+                world.step(1 / 60, dt, 3);
+
+                playerBody.velocity.x = inputVector.x * PLAYER_SPEED;
+                playerBody.velocity.z = inputVector.z * PLAYER_SPEED;
+
+                playerMesh.position.copy(playerBody.position);
+
+                broadcast({
+                    type: 'POS_UPDATE',
+                    id: myPeerId,
+                    x: playerMesh.position.x,
+                    y: playerMesh.position.y,
+                    z: playerMesh.position.z
+                });
+
+                camera.position.x = THREE.MathUtils.lerp(camera.position.x, playerMesh.position.x, 0.1);
+                camera.position.y = THREE.MathUtils.lerp(camera.position.y, playerMesh.position.y + 7, 0.1);
+                camera.position.z = THREE.MathUtils.lerp(camera.position.z, playerMesh.position.z + 14, 0.1);
+                camera.lookAt(playerMesh.position.x, playerMesh.position.y, playerMesh.position.z);
+
+                obstacles.forEach(obs => {
+                    if (obs.type === 'rotator') {
+                        obs.body.quaternion.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), time * obs.rotSpeed);
+                        obs.mesh.quaternion.copy(obs.body.quaternion);
+                    } else if (obs.type === 'mover') {
+                        const offset = Math.sin(time * obs.moveSpeed) * obs.range;
+                        const pos = { x: obs.origin.x, y: obs.origin.y, z: obs.origin.z };
+                        pos[obs.axis] += offset;
+                        obs.mesh.position.set(pos.x, pos.y, pos.z);
+                        obs.body.position.set(pos.x, pos.y, pos.z);
+                    }
+                });
+
+                quizGates.forEach(gate => {
+                    if (!gate.triggered && Math.abs(playerBody.position.z - gate.z) < 1.5) {
+                        triggerGate(gate);
+                    }
+                });
+
+                elapsedTime = ((performance.now() - startTime) / 1000) + penaltyTime;
+                document.getElementById('time-display').innerText = elapsedTime.toFixed(1) + 's';
+
+                if (playerBody.position.z <= FINISH_Z) {
+                    endGame();
+                }
+
+                if (playerBody.position.y < -12) {
+                    playerBody.position.set(0, 3, playerBody.position.z + 15);
+                    playerBody.velocity.set(0, 0, 0);
+                }
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function triggerGate(gate) {
+            gate.triggered = true;
+            isGameRunning = false;
+            activeGateId = gate.id;
+
+            playerBody.velocity.set(0, 0, 0);
+
+            renderQuizGate(gate);
+            document.getElementById('quiz-screen').classList.remove('hidden');
+        }
+
+        function renderQuizGate(gate) {
+            const qData = gate.questionData;
+            document.getElementById('gate-header').innerText = `CHECKPOINT ${gate.id} / 10`;
+            document.getElementById('quiz-question').innerText = qData.q;
+
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.add('hidden');
+            feedback.innerText = '';
+
+            const optsDiv = document.getElementById('quiz-options');
+            optsDiv.innerHTML = '';
+
+            qData.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-btn';
+                btn.innerText = `${String.fromCharCode(65 + idx)}. ${opt}`;
+                btn.onclick = () => answerQuiz(idx, qData.correct, gate);
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        function answerQuiz(selected, correct, gate) {
+            const feedback = document.getElementById('quiz-feedback');
+
+            if (selected === correct) {
+                // Correct - the block clears and the race resumes
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('status-display').innerText = "CORRECT! BOOST!";
+
+                world.remove(gate.body);
+                scene.remove(gate.mesh);
+
+                isGameRunning = true;
+                playerBody.velocity.z = -25;
+
+                setTimeout(() => { document.getElementById('status-display').innerText = "RACE!"; }, 1500);
+            } else {
+                // Wrong - the block stays sealed, penalty added, question stays up until answered correctly
+                penaltyTime += 3.0;
+                feedback.innerText = "❌ Wrong answer! +3s penalty — the block stays sealed. Try again.";
+                feedback.classList.remove('hidden');
+                document.getElementById('status-display').innerText = "WRONG! +3s PENALTY";
+                setTimeout(() => { document.getElementById('status-display').innerText = "RACE!"; }, 1500);
+            }
+        }
+
+        function renderLeaderboard() {
+            const standings = document.getElementById('match-standings');
+            const sorted = Array.from(raceResults.values()).sort((a, b) => a.time - b.time);
+
+            standings.innerHTML = sorted.map((p, i) => {
+                const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+                return `
+                    <div class="player-badge">
+                        <span><b>${medal} ${p.name}</b></span>
+                        <span><b>${p.time.toFixed(2)}s</b></span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAnswerKey() {
+            const qs = SDN_QUESTIONS[activeLevel];
+            const keyDiv = document.getElementById('answer-key');
+
+            keyDiv.innerHTML = qs.map((q, i) => `
+                <div style="padding: 10px 14px; background: rgba(241, 245, 249, 0.6); border-radius: 12px;">
+                    <p style="font-size: 13px; font-weight: 700; color: #1e293b;">${q.q}</p>
+                    <p style="font-size: 13px; font-weight: 700; color: #16a34a; margin-top: 4px;">✅ ${String.fromCharCode(65 + q.correct)}. ${q.options[q.correct]}</p>
+                </div>
+            `).join('');
+        }
+
+        function endGame() {
+            isGameRunning = false;
+            const myTime = parseFloat(elapsedTime.toFixed(2));
+
+            raceResults.set(myPeerId, { name: myPlayerName, time: myTime });
+            broadcast({ type: 'PLAYER_FINISHED', id: myPeerId, name: myPlayerName, time: myTime });
+
+            document.getElementById('end-title').innerText = "RACE COMPLETE!";
+            document.getElementById('end-subtitle').innerText = `Your Time: ${myTime.toFixed(2)}s`;
+
+            renderLeaderboard();
+            renderAnswerKey();
+
+            document.getElementById('end-screen').classList.remove('hidden');
+        }
+
+        function returnToLobby() {
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('lobby-screen').classList.remove('hidden');
+        }
+
+        window.onload = () => {
+            initEngine();
+            animate();
+        };
+    </script>
+</body>
+</html>
